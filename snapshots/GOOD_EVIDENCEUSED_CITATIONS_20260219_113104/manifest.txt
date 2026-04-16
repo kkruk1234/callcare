@@ -1,0 +1,6 @@
+CWD: /Users/kellykruk/Desktop/Desktop - Kelly’s MacBook Air - 1/callcare
+app/tests/simulate_text_call.py  bytes=31038  sha256=0c1c1f1cdf304c19a0c12145ad7f5f69662166977c60a95194c93f0f23ff9dbe
+app/clinical/note_builder.py  bytes=132509  sha256=5cd474debd624321346b642b34bca3ecd4038bcb036f00812c96c3f28fcb8836
+app/rag/auto_acquire_fast.py  bytes=6128  sha256=bee0d015fdd9a4a332a3f6d5d713de0316611d47f8a47b5bdd1a4399da47d539
+app/rag/auto_acquire.py  bytes=12653  sha256=5e68e646c3d0797e768c208674de64a32ac152e99bf66788a2fd1e9910998d92
+app/rag/ingest_urls.py  bytes=11138  sha256=f7c4df9b0fcbd935ae338d1c7215e49890c90e1bf4b4c809c80ef72fd17e54e7

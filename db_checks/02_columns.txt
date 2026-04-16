@@ -1,0 +1,215 @@
+            table_name             | ordinal_position |         column_name          |        data_type         | is_nullable 
+-----------------------------------+------------------+------------------------------+--------------------------+-------------
+ audit_events                      |                1 | id                           | uuid                     | NO
+ audit_events                      |                2 | actor_type                   | text                     | NO
+ audit_events                      |                3 | actor_id                     | uuid                     | YES
+ audit_events                      |                4 | patient_id                   | uuid                     | YES
+ audit_events                      |                5 | encounter_id                 | uuid                     | YES
+ audit_events                      |                6 | event_type                   | text                     | NO
+ audit_events                      |                7 | event_json                   | jsonb                    | YES
+ audit_events                      |                8 | created_at                   | timestamp with time zone | NO
+ encounter_delivery                |                1 | id                           | uuid                     | NO
+ encounter_delivery                |                2 | encounter_id                 | uuid                     | NO
+ encounter_delivery                |                3 | delivery_channel             | text                     | NO
+ encounter_delivery                |                4 | delivery_status              | text                     | NO
+ encounter_delivery                |                5 | destination_email            | text                     | YES
+ encounter_delivery                |                6 | destination_address_json     | jsonb                    | YES
+ encounter_delivery                |                7 | queued_at                    | timestamp with time zone | YES
+ encounter_delivery                |                8 | completed_at                 | timestamp with time zone | YES
+ encounter_delivery                |                9 | failed_at                    | timestamp with time zone | YES
+ encounter_delivery                |               10 | failure_reason               | text                     | YES
+ encounter_delivery                |               11 | created_at                   | timestamp with time zone | NO
+ encounter_evidence                |                1 | id                           | uuid                     | NO
+ encounter_evidence                |                2 | encounter_id                 | uuid                     | NO
+ encounter_evidence                |                3 | source_title                 | text                     | YES
+ encounter_evidence                |                4 | source_url                   | text                     | YES
+ encounter_evidence                |                5 | snippet_text                 | text                     | YES
+ encounter_evidence                |                6 | citation_json                | jsonb                    | YES
+ encounter_evidence                |                7 | created_at                   | timestamp with time zone | NO
+ encounter_intake_data             |                1 | id                           | uuid                     | NO
+ encounter_intake_data             |                2 | encounter_id                 | uuid                     | NO
+ encounter_intake_data             |                3 | intake_json                  | jsonb                    | NO
+ encounter_intake_data             |                4 | pathway_snapshot_json        | jsonb                    | YES
+ encounter_intake_data             |                5 | chart_context_snapshot_json  | jsonb                    | YES
+ encounter_intake_data             |                6 | created_at                   | timestamp with time zone | NO
+ encounter_notes                   |                1 | id                           | uuid                     | NO
+ encounter_notes                   |                2 | encounter_id                 | uuid                     | NO
+ encounter_notes                   |                3 | note_type                    | text                     | NO
+ encounter_notes                   |                4 | note_status                  | text                     | NO
+ encounter_notes                   |                5 | soap_text                    | text                     | YES
+ encounter_notes                   |                6 | patient_summary_text         | text                     | YES
+ encounter_notes                   |                7 | physician_addendum_text      | text                     | YES
+ encounter_notes                   |                8 | authored_by_type             | text                     | NO
+ encounter_notes                   |                9 | authored_by_user_id          | uuid                     | YES
+ encounter_notes                   |               10 | version_number               | integer                  | NO
+ encounter_notes                   |               11 | is_current                   | boolean                  | NO
+ encounter_notes                   |               12 | created_at                   | timestamp with time zone | NO
+ encounter_orders                  |                1 | id                           | uuid                     | NO
+ encounter_orders                  |                2 | encounter_id                 | uuid                     | NO
+ encounter_orders                  |                3 | order_type                   | text                     | NO
+ encounter_orders                  |                4 | order_text                   | text                     | NO
+ encounter_orders                  |                5 | status                       | text                     | NO
+ encounter_orders                  |                6 | created_by_user_id           | uuid                     | YES
+ encounter_orders                  |                7 | created_at                   | timestamp with time zone | NO
+ encounter_transcripts             |                1 | id                           | uuid                     | NO
+ encounter_transcripts             |                2 | encounter_id                 | uuid                     | NO
+ encounter_transcripts             |                3 | transcript_text              | text                     | YES
+ encounter_transcripts             |                4 | transcript_json              | jsonb                    | YES
+ encounter_transcripts             |                5 | stt_vendor                   | text                     | YES
+ encounter_transcripts             |                6 | stt_model                    | text                     | YES
+ encounter_transcripts             |                7 | created_at                   | timestamp with time zone | NO
+ encounters                        |                1 | id                           | uuid                     | NO
+ encounters                        |                2 | patient_id                   | uuid                     | NO
+ encounters                        |                3 | encounter_type               | text                     | NO
+ encounters                        |                4 | encounter_status             | text                     | NO
+ encounters                        |                5 | call_sid                     | text                     | YES
+ encounters                        |                6 | pathway_id                   | text                     | YES
+ encounters                        |                7 | chief_complaint              | text                     | YES
+ encounters                        |                8 | started_at                   | timestamp with time zone | NO
+ encounters                        |                9 | completed_at                 | timestamp with time zone | YES
+ encounters                        |               10 | verified_name                | text                     | YES
+ encounters                        |               11 | verified_dob                 | date                     | YES
+ encounters                        |               12 | verification_method          | text                     | YES
+ encounters                        |               13 | verification_success         | boolean                  | NO
+ encounters                        |               14 | initiated_by                 | text                     | NO
+ encounters                        |               15 | created_at                   | timestamp with time zone | NO
+ encounters                        |               16 | updated_at                   | timestamp with time zone | NO
+ patient_addresses                 |                1 | id                           | uuid                     | NO
+ patient_addresses                 |                2 | patient_id                   | uuid                     | NO
+ patient_addresses                 |                3 | address_line_1               | text                     | NO
+ patient_addresses                 |                4 | address_line_2               | text                     | YES
+ patient_addresses                 |                5 | city                         | text                     | NO
+ patient_addresses                 |                6 | state                        | text                     | NO
+ patient_addresses                 |                7 | postal_code                  | text                     | NO
+ patient_addresses                 |                8 | county_name                  | text                     | YES
+ patient_addresses                 |                9 | county_fips                  | text                     | YES
+ patient_addresses                 |               10 | is_current                   | boolean                  | NO
+ patient_addresses                 |               11 | is_mailing_address           | boolean                  | NO
+ patient_addresses                 |               12 | rural_eligible               | boolean                  | NO
+ patient_addresses                 |               13 | rural_eligibility_source     | text                     | YES
+ patient_addresses                 |               14 | rural_eligibility_checked_at | timestamp with time zone | YES
+ patient_addresses                 |               15 | created_at                   | timestamp with time zone | NO
+ patient_addresses                 |               16 | updated_at                   | timestamp with time zone | NO
+ patient_allergies                 |                1 | id                           | uuid                     | NO
+ patient_allergies                 |                2 | patient_id                   | uuid                     | NO
+ patient_allergies                 |                3 | allergen                     | text                     | NO
+ patient_allergies                 |                4 | reaction                     | text                     | YES
+ patient_allergies                 |                5 | severity                     | text                     | YES
+ patient_allergies                 |                6 | is_active                    | boolean                  | NO
+ patient_allergies                 |                7 | source                       | text                     | NO
+ patient_allergies                 |                8 | verification_status          | text                     | NO
+ patient_allergies                 |                9 | created_at                   | timestamp with time zone | NO
+ patient_allergies                 |               10 | updated_at                   | timestamp with time zone | NO
+ patient_auth                      |                1 | patient_id                   | uuid                     | NO
+ patient_auth                      |                2 | verbal_pin_hash              | text                     | NO
+ patient_auth                      |                3 | verbal_pin_last_set_at       | timestamp with time zone | NO
+ patient_auth                      |                4 | portal_password_hash         | text                     | YES
+ patient_auth                      |                5 | portal_enabled               | boolean                  | NO
+ patient_auth                      |                6 | failed_verification_count    | integer                  | NO
+ patient_auth                      |                7 | locked_until                 | timestamp with time zone | YES
+ patient_auth                      |                8 | created_at                   | timestamp with time zone | NO
+ patient_auth                      |                9 | updated_at                   | timestamp with time zone | NO
+ patient_communication_preferences |                1 | patient_id                   | uuid                     | NO
+ patient_communication_preferences |                2 | email_notifications_enabled  | boolean                  | NO
+ patient_communication_preferences |                3 | portal_access_enabled        | boolean                  | NO
+ patient_communication_preferences |                4 | usps_mail_enabled            | boolean                  | NO
+ patient_communication_preferences |                5 | preferred_written_language   | text                     | YES
+ patient_communication_preferences |                6 | allow_voicemail              | boolean                  | NO
+ patient_communication_preferences |                7 | created_at                   | timestamp with time zone | NO
+ patient_communication_preferences |                8 | updated_at                   | timestamp with time zone | NO
+ patient_conditions                |                1 | id                           | uuid                     | NO
+ patient_conditions                |                2 | patient_id                   | uuid                     | NO
+ patient_conditions                |                3 | condition_name               | text                     | NO
+ patient_conditions                |                4 | status                       | text                     | YES
+ patient_conditions                |                5 | onset_date                   | date                     | YES
+ patient_conditions                |                6 | source                       | text                     | NO
+ patient_conditions                |                7 | verification_status          | text                     | NO
+ patient_conditions                |                8 | created_at                   | timestamp with time zone | NO
+ patient_conditions                |                9 | updated_at                   | timestamp with time zone | NO
+ patient_consents                  |                1 | id                           | uuid                     | NO
+ patient_consents                  |                2 | patient_id                   | uuid                     | NO
+ patient_consents                  |                3 | consent_type                 | text                     | NO
+ patient_consents                  |                4 | consent_version              | text                     | NO
+ patient_consents                  |                5 | status                       | text                     | NO
+ patient_consents                  |                6 | signed_at                    | timestamp with time zone | YES
+ patient_consents                  |                7 | revoked_at                   | timestamp with time zone | YES
+ patient_consents                  |                8 | capture_method               | text                     | NO
+ patient_consents                  |                9 | witness_name                 | text                     | YES
+ patient_consents                  |               10 | document_storage_key         | text                     | YES
+ patient_consents                  |               11 | created_at                   | timestamp with time zone | NO
+ patient_demographics_snapshot     |                1 | id                           | uuid                     | NO
+ patient_demographics_snapshot     |                2 | patient_id                   | uuid                     | NO
+ patient_demographics_snapshot     |                3 | snapshot_json                | jsonb                    | NO
+ patient_demographics_snapshot     |                4 | source                       | text                     | NO
+ patient_demographics_snapshot     |                5 | created_by_user_id           | uuid                     | YES
+ patient_demographics_snapshot     |                6 | created_at                   | timestamp with time zone | NO
+ patient_medications               |                1 | id                           | uuid                     | NO
+ patient_medications               |                2 | patient_id                   | uuid                     | NO
+ patient_medications               |                3 | medication_name              | text                     | NO
+ patient_medications               |                4 | strength                     | text                     | YES
+ patient_medications               |                5 | dose_instructions            | text                     | YES
+ patient_medications               |                6 | route                        | text                     | YES
+ patient_medications               |                7 | frequency                    | text                     | YES
+ patient_medications               |                8 | is_current                   | boolean                  | NO
+ patient_medications               |                9 | start_date                   | date                     | YES
+ patient_medications               |               10 | end_date                     | date                     | YES
+ patient_medications               |               11 | source                       | text                     | NO
+ patient_medications               |               12 | verification_status          | text                     | NO
+ patient_medications               |               13 | created_at                   | timestamp with time zone | NO
+ patient_medications               |               14 | updated_at                   | timestamp with time zone | NO
+ patient_social_history            |                1 | id                           | uuid                     | NO
+ patient_social_history            |                2 | patient_id                   | uuid                     | NO
+ patient_social_history            |                3 | domain                       | text                     | NO
+ patient_social_history            |                4 | value_text                   | text                     | NO
+ patient_social_history            |                5 | source                       | text                     | NO
+ patient_social_history            |                6 | verification_status          | text                     | NO
+ patient_social_history            |                7 | created_at                   | timestamp with time zone | NO
+ patient_social_history            |                8 | updated_at                   | timestamp with time zone | NO
+ patients                          |                1 | id                           | uuid                     | NO
+ patients                          |                2 | chart_number                 | text                     | NO
+ patients                          |                3 | legal_first_name             | text                     | NO
+ patients                          |                4 | legal_middle_name            | text                     | YES
+ patients                          |                5 | legal_last_name              | text                     | NO
+ patients                          |                6 | preferred_name               | text                     | YES
+ patients                          |                7 | date_of_birth                | date                     | NO
+ patients                          |                8 | sex_at_birth                 | text                     | YES
+ patients                          |                9 | gender_identity              | text                     | YES
+ patients                          |               10 | phone_number                 | text                     | YES
+ patients                          |               11 | email                        | text                     | YES
+ patients                          |               12 | created_at                   | timestamp with time zone | NO
+ patients                          |               13 | updated_at                   | timestamp with time zone | NO
+ patients                          |               14 | archived_at                  | timestamp with time zone | YES
+ physician_reviews                 |                1 | id                           | uuid                     | NO
+ physician_reviews                 |                2 | encounter_id                 | uuid                     | NO
+ physician_reviews                 |                3 | review_status                | text                     | NO
+ physician_reviews                 |                4 | assigned_physician_user_id   | uuid                     | YES
+ physician_reviews                 |                5 | reviewed_physician_user_id   | uuid                     | YES
+ physician_reviews                 |                6 | review_packet_json           | jsonb                    | YES
+ physician_reviews                 |                7 | decision_summary             | text                     | YES
+ physician_reviews                 |                8 | reviewed_at                  | timestamp with time zone | YES
+ physician_reviews                 |                9 | created_at                   | timestamp with time zone | NO
+ physician_reviews                 |               10 | updated_at                   | timestamp with time zone | NO
+ portal_accounts                   |                1 | id                           | uuid                     | NO
+ portal_accounts                   |                2 | patient_id                   | uuid                     | NO
+ portal_accounts                   |                3 | username                     | text                     | YES
+ portal_accounts                   |                4 | password_hash                | text                     | YES
+ portal_accounts                   |                5 | last_login_at                | timestamp with time zone | YES
+ portal_accounts                   |                6 | is_active                    | boolean                  | NO
+ portal_accounts                   |                7 | created_at                   | timestamp with time zone | NO
+ portal_accounts                   |                8 | updated_at                   | timestamp with time zone | NO
+ rural_counties                    |                1 | county_fips                  | text                     | NO
+ rural_counties                    |                2 | state                        | text                     | NO
+ rural_counties                    |                3 | county_name                  | text                     | NO
+ rural_counties                    |                4 | eligibility_program          | text                     | NO
+ rural_counties                    |                5 | is_active                    | boolean                  | NO
+ rural_counties                    |                6 | created_at                   | timestamp with time zone | NO
+ staff_users                       |                1 | id                           | uuid                     | NO
+ staff_users                       |                2 | full_name                    | text                     | NO
+ staff_users                       |                3 | email                        | text                     | YES
+ staff_users                       |                4 | role                         | text                     | NO
+ staff_users                       |                5 | password_hash                | text                     | YES
+ staff_users                       |                6 | is_active                    | boolean                  | NO
+ staff_users                       |                7 | created_at                   | timestamp with time zone | NO
+ staff_users                       |                8 | updated_at                   | timestamp with time zone | NO
+(211 rows)
+

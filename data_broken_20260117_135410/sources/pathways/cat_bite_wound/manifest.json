@@ -1,0 +1,12 @@
+{
+  "pathway_id": "cat_bite_wound",
+  "sources": [
+    {
+      "id": "cat_bite_wound_ref",
+      "source_id": "cat_bite_wound_ref",
+      "title": "Cat bites: infection risk overview (starter)",
+      "url": "https://www.cdc.gov/",
+      "type": "guideline_or_reference"
+    }
+  ]
+}

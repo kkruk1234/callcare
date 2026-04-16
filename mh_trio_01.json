@@ -1,0 +1,26 @@
+[
+  {
+    "id": "work_stress_burnout_noncrisis",
+    "yaml": "id: work_stress_burnout_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"burnout\", \"overwhelmed\", \"work stress\", \"stressed at work\", \"can't cope at work\", \"exhausted\", \"job stress\"]\nquestions:\n  - id: safety\n    prompt: \"Are you having thoughts of harming yourself or someone else? (yes/no)\"\n    store_as: self_harm_thoughts\n    type: yesno\n  - id: sleep\n    prompt: \"Is this affecting your sleep most nights? (yes/no)\"\n    store_as: sleep_impacted\n    type: yesno\n  - id: functioning\n    prompt: \"Is this making it hard to function at work or at home? (yes/no)\"\n    store_as: functioning_impacted\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"safety\", \"sleep\", \"functioning\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Mental health: workplace stress overview (starter)",
+      "url": "https://www.nimh.nih.gov/"
+    }
+  },
+  {
+    "id": "relationship_distress_noncrisis",
+    "yaml": "id: relationship_distress_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"relationship stress\", \"marriage problems\", \"partner conflict\", \"breakup\", \"divorce\", \"argument\", \"fighting with my partner\"]\nquestions:\n  - id: safety\n    prompt: \"Are you having thoughts of harming yourself or someone else? (yes/no)\"\n    store_as: self_harm_thoughts\n    type: yesno\n  - id: violence\n    prompt: \"Do you feel physically unsafe at home right now? (yes/no)\"\n    store_as: unsafe_home\n    type: yesno\n  - id: functioning\n    prompt: \"Is this making it hard to function day to day (sleep, work, eating)? (yes/no)\"\n    store_as: functioning_impacted\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"safety\", \"violence\", \"functioning\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Mental health: coping and safety planning (starter)",
+      "url": "https://www.samhsa.gov/"
+    }
+  },
+  {
+    "id": "caregiver_stress_noncrisis",
+    "yaml": "id: caregiver_stress_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"caregiver stress\", \"taking care of my\", \"caregiving\", \"caregiver burnout\", \"exhausted caring for\", \"dementia caregiver\"]\nquestions:\n  - id: safety\n    prompt: \"Are you having thoughts of harming yourself or someone else? (yes/no)\"\n    store_as: self_harm_thoughts\n    type: yesno\n  - id: respite\n    prompt: \"Do you have any help or breaks (even a few hours) available this week? (yes/no)\"\n    store_as: respite_available\n    type: yesno\n  - id: symptoms\n    prompt: \"Are you having panic symptoms, severe insomnia, or not eating most days? (yes/no)\"\n    store_as: severe_stress_symptoms\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"safety\", \"respite\", \"symptoms\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Caregiver stress: resources overview (starter)",
+      "url": "https://www.nia.nih.gov/"
+    }
+  }
+]

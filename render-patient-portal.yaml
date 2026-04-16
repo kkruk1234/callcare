@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: callcare-patient-portal
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements-render-patient-portal.txt
+    startCommand: python -m uvicorn app.portal.patient_portal_app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: CALLCARE_DB_NAME
+        value: callcare

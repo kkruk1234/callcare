@@ -1,0 +1,82 @@
+[
+  {
+    "id": "syncope_fainting",
+    "yaml": "id: syncope_fainting\nversion: 0.1\nmatch:\n  any_keywords: [\"fainted\", \"passed out\", \"blackout\", \"blacked out\", \"nearly fainted\", \"almost passed out\", \"syncope\"]\nquestions:\n  - id: persistent\n    prompt: \"Are you still lightheaded, confused, or too weak to stand? (yes/no)\"\n    store_as: persistent_symptoms\n    type: yesno\n  - id: chest\n    prompt: \"Any chest pressure, severe shortness of breath, or heart racing right now? (yes/no)\"\n    store_as: cardio_redflags\n    type: yesno\n  - id: neuro\n    prompt: \"Any new one-sided weakness, trouble speaking, or severe headache? (yes/no)\"\n    store_as: neuro_redflags\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"persistent\", \"chest\", \"neuro\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Fainting/syncope overview (starter)",
+      "url": "https://www.nhlbi.nih.gov/"
+    }
+  },
+  {
+    "id": "seizure_new_onset",
+    "yaml": "id: seizure_new_onset\nversion: 0.1\nmatch:\n  any_keywords: [\"seizure\", \"convulsion\", \"shaking episode\", \"lost consciousness and shook\", \"bit my tongue\", \"postictal\"]\nquestions:\n  - id: ongoing\n    prompt: \"Is the person having a seizure now, or not waking up normally after it? (yes/no)\"\n    store_as: ongoing_or_not_waking\n    type: yesno\n  - id: injury\n    prompt: \"Any serious head injury, fall, or heavy bleeding during the event? (yes/no)\"\n    store_as: injury\n    type: yesno\n  - id: first\n    prompt: \"Is this the first seizure you've ever had? (yes/no)\"\n    store_as: first_time\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"ongoing\", \"injury\", \"first\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Seizure first aid and safety (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "pancreatitis_possible",
+    "yaml": "id: pancreatitis_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"severe upper belly pain\", \"upper abdominal pain\", \"pain to the back\", \"epigastric pain\", \"pancreatitis\", \"vomiting with upper belly pain\"]\nquestions:\n  - id: severe\n    prompt: \"Is the pain severe and constant, or are you unable to keep fluids down? (yes/no)\"\n    store_as: severe_or_dehydrated\n    type: yesno\n  - id: fever\n    prompt: \"Any fever, confusion, or fainting? (yes/no)\"\n    store_as: systemic_redflags\n    type: yesno\n  - id: jaundice\n    prompt: \"Any yellowing of the eyes/skin or very dark urine? (yes/no)\"\n    store_as: jaundice\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"fever\", \"jaundice\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Pancreatitis overview (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  },
+  {
+    "id": "diverticulitis_possible",
+    "yaml": "id: diverticulitis_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"left lower belly pain\", \"left lower abdominal pain\", \"diverticulitis\", \"lower left stomach pain\", \"llq pain\"]\nquestions:\n  - id: severe\n    prompt: \"Is the pain severe, worsening, or are you unable to keep fluids down? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: fever\n    prompt: \"Any fever or shaking chills? (yes/no)\"\n    store_as: fever\n    type: yesno\n  - id: gi_bleed\n    prompt: \"Any black/tarry stool or large amounts of blood in stool? (yes/no)\"\n    store_as: gi_bleed\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"fever\", \"gi_bleed\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Diverticular disease overview (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  },
+  {
+    "id": "peptic_ulcer_gastritis",
+    "yaml": "id: peptic_ulcer_gastritis\nversion: 0.1\nmatch:\n  any_keywords: [\"burning stomach pain\", \"gnawing stomach pain\", \"ulcer\", \"gastritis\", \"pain better with food\", \"pain worse when hungry\"]\nquestions:\n  - id: bleed\n    prompt: \"Any black/tarry stool or vomiting blood/coffee-ground material? (yes/no)\"\n    store_as: gi_bleed\n    type: yesno\n  - id: severe\n    prompt: \"Is the pain severe, constant, or with fainting/confusion? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: nsaid\n    prompt: \"Have you been using ibuprofen/naproxen/aspirin often recently? (yes/no)\"\n    store_as: nsaid_use\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"bleed\", \"severe\", \"nsaid\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Ulcer/gastritis basics (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  },
+  {
+    "id": "uti_pregnancy_possible",
+    "yaml": "id: uti_pregnancy_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"burning when i pee\", \"burning urination\", \"uti\", \"urinary infection\", \"frequency and burning\", \"pregnant and burning\"]\nquestions:\n  - id: pregnancy\n    prompt: \"Are you pregnant or could you be pregnant? (yes/no/unknown)\"\n    store_as: pregnancy_possible\n  - id: fever\n    prompt: \"Any fever or chills? (yes/no)\"\n    store_as: fever\n    type: yesno\n  - id: flank\n    prompt: \"Any back/flank pain near the kidneys? (yes/no)\"\n    store_as: flank_pain\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"pregnancy\", \"fever\", \"flank\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "UTI in pregnancy overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "mastitis_breastfeeding",
+    "yaml": "id: mastitis_breastfeeding\nversion: 0.1\nmatch:\n  any_keywords: [\"breastfeeding and fever\", \"breast is red and painful\", \"mastitis\", \"breast tenderness with fever\", \"breast lump and fever\"]\nquestions:\n  - id: fever\n    prompt: \"Do you have a fever or chills? (yes/no)\"\n    store_as: fever\n    type: yesno\n  - id: spreading\n    prompt: \"Is there a red, warm area that is spreading, or severe pain? (yes/no)\"\n    store_as: spreading_or_severe\n    type: yesno\n  - id: abscess\n    prompt: \"Is there a hard lump that is worsening or pus/drainage? (yes/no)\"\n    store_as: abscess_possible\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"fever\", \"spreading\", \"abscess\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Mastitis overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "heat_illness",
+    "yaml": "id: heat_illness\nversion: 0.1\nmatch:\n  any_keywords: [\"heat exhaustion\", \"overheated\", \"too hot\", \"heat stroke\", \"worked in heat\", \"dehydrated in heat\"]\nquestions:\n  - id: mental\n    prompt: \"Are you confused, fainting, or unable to stay awake? (yes/no)\"\n    store_as: mental_status_change\n    type: yesno\n  - id: severe\n    prompt: \"Are you unable to keep fluids down or not urinating much? (yes/no)\"\n    store_as: severe_dehydration\n    type: yesno\n  - id: cramping\n    prompt: \"Do you have muscle cramps, heavy sweating, or dizziness? (yes/no)\"\n    store_as: heat_exhaustion_features\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"mental\", \"severe\", \"cramping\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Heat illness basics (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "carbon_monoxide_possible",
+    "yaml": "id: carbon_monoxide_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"carbon monoxide\", \"co exposure\", \"gas leak\", \"furnace leak\", \"headache in house\", \"everyone feels sick at home\"]\nquestions:\n  - id: multiple\n    prompt: \"Are multiple people in the home feeling sick (headache, nausea, dizziness)? (yes/no)\"\n    store_as: multiple_people\n    type: yesno\n  - id: severe\n    prompt: \"Any confusion, fainting, chest pressure, or severe shortness of breath? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: source\n    prompt: \"Is there a possible source like a heater, generator, or gas appliance? (yes/no)\"\n    store_as: possible_source\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"multiple\", \"severe\", \"source\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Carbon monoxide poisoning basics (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "acute_kidney_injury_possible",
+    "yaml": "id: acute_kidney_injury_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"not peeing\", \"not urinating\", \"very little urine\", \"acute kidney injury\", \"kidneys failing\", \"swelling and not peeing\"]\nquestions:\n  - id: very_low\n    prompt: \"Are you barely urinating, or not urinating at all today? (yes/no)\"\n    store_as: anuria_oliguria\n    type: yesno\n  - id: severe\n    prompt: \"Any confusion, fainting, severe weakness, or chest pressure? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: dehydration\n    prompt: \"Have you had significant vomiting/diarrhea or poor fluid intake? (yes/no)\"\n    store_as: dehydration_trigger\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"very_low\", \"severe\", \"dehydration\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Acute kidney injury overview (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  }
+]

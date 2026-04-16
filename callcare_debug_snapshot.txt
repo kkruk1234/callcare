@@ -1,0 +1,452 @@
+CALLCARE SNAPSHOT — 2026-02-01 11:37:01.821931
+================================================================================
+FILE: app/clinical/state_machine.py
+================================================================================
+
+--- def next_prompt (lines 46-109) ---
+def next_prompt(state: CallState) -> str:
+    sx = _sx(state)
+
+    if not getattr(state, "stage", None):
+        state.stage = "CONSENT"
+
+    if state.stage == "CONSENT":
+        return (
+            "I'm an automated medical assistant. "
+            "If this is an emergency, hang up and call 911. "
+            "Do you consent to continue? (yes/no)"
+        )
+
+    if state.stage == "CHIEF":
+        return "What is your main medical concern today?"
+
+    if state.stage == "LLM_INTAKE":
+        # Ask the next LLM-generated intake question
+        try:
+            from app.clinical.llm_intake import next_intake_step
+        except Exception:
+            # If LLM intake module missing, fail closed to AGE (still allows flow)
+            state.stage = "AGE"
+            return "How old are you? Please say your age in years."
+
+        step = next_intake_step(state)
+        action = str(step.get("action") or "").lower()
+
+        if action == "ask":
+            q = str(step.get("question") or "").strip()
+            if q:
+                sx["_llm_last_q"] = q
+                return q
+
+        if action == "stop":
+            state.stage = "AGE"
+            return "How old are you? Please say your age in years."
+
+        # error path: proceed, but preserve error info
+        err = str(step.get("why") or "unknown LLM intake error").strip()
+        sx["_llm_intake_error"] = err
+        state.stage = "AGE"
+        return "How old are you? Please say your age in years."
+
+    # Medication safety context AFTER intake (unchanged for now)
+    if state.stage == "AGE":
+        return "How old are you? Please say your age in years."
+
+    if state.stage == "ALLERGIES":
+        return "Do you have any medication allergies? If yes, list them. If no, say no."
+
+    if state.stage == "SEX_AT_BIRTH":
+        return "What sex were you assigned at birth? Please say male or female."
+
+    if state.stage == "PREGNANCY":
+        return "Is pregnancy possible? (yes/no/unknown)"
+
+    if state.stage == "RENAL":
+        return "Have you ever been told you have kidney disease or significantly reduced kidney function? (yes/no/not sure)"
+
+    if state.stage == "LIVER":
+        return "Have you ever been told you have liver disease (such as hepatitis, cirrhosis, fatty liver, or abnormal liver tests)? (yes/no/not sure)"
+
+    return ""
+
+--- def process_answer (lines 112-207) ---
+def process_answer(state: CallState, text: str) -> None:
+    t = (text or "").strip()
+    sx = _sx(state)
+    ans = _ans(state)
+
+    if not getattr(state, "stage", None):
+        state.stage = "CONSENT"
+
+    if state.stage == "CONSENT":
+        if _is_yes(t):
+            state.stage = "CHIEF"
+        else:
+            state.stage = "DECIDE"
+        return
+
+    if state.stage == "CHIEF":
+        state.chief_complaint = t
+        # Initialize LLM intake loop
+        if _llm_intake_active():
+            sx["_llm_intake_turns"] = []
+            sx["_llm_intake_extract"] = {}
+            sx["_llm_intake_summary"] = ""
+            sx["_llm_last_q"] = ""
+            sx["_llm_intake_error"] = ""
+            state.stage = "LLM_INTAKE"
+        else:
+            # If disabled, fall back to old safety context sequence (minimal)
+            state.stage = "AGE"
+        return
+
+    if state.stage == "LLM_INTAKE":
+        # Record answer to the last asked question, then keep looping.
+        last_q = str(sx.get("_llm_last_q") or "").strip()
+        if last_q:
+            try:
+                from app.clinical.llm_intake import record_answer
+                record_answer(state, last_q, t)
+            except Exception:
+                # If recording fails, still continue; store minimally.
+                turns = sx.get("_llm_intake_turns")
+                if not isinstance(turns, list):
+                    turns = []
+                    sx["_llm_intake_turns"] = turns
+                turns.append({"q": last_q, "a": t})
+                n = len(turns)
+                ans[f"intake_q{n}"] = last_q
+                ans[f"intake_a{n}"] = t
+
+        # Stay in LLM intake until next_prompt advances stage to AGE
+        return
+
+    # Medication safety context AFTER intake (unchanged for now)
+    if state.stage == "AGE":
+        try:
+            age = int(float(t))
+        except Exception:
+            return
+        ans["age_years"] = age
+        state.age_band = "child" if age < 18 else "adult"
+        sx["age_years"] = age
+        sx["age_band"] = state.age_band
+        state.stage = "ALLERGIES"
+        return
+
+    if state.stage == "ALLERGIES":
+        if t.lower() in ("no", "none", "nope", "n"):
+            ans["allergies"] = "none"
+        else:
+            ans["allergies"] = t
+        state.stage = "SEX_AT_BIRTH"
+        return
+
+    if state.stage == "SEX_AT_BIRTH":
+        ans["sex_at_birth"] = t.lower()
+        state.stage = "PREGNANCY"
+        return
+
+    if state.stage == "PREGNANCY":
+        val = (t or '').strip().lower()
+        ans["pregnancy_possible"] = val
+        sx["pregnancy_possible"] = val
+        ans["pregnancy"] = val  # backward compat
+        state.pregnancy_possible = val
+        state.stage = "RENAL"
+        return
+
+    if state.stage == "RENAL":
+        ans["renal_disease"] = t.lower()
+        sx["renal_disease"] = t.lower()
+        state.stage = "LIVER"
+        return
+    if state.stage == "LIVER":
+        ans["liver_disease"] = t.lower()
+        sx["liver_disease"] = t.lower()
+        state.stage = "DECIDE"
+        return
+
+--- def start_call (lines 208-212) ---
+def start_call() -> CallState:
+    state = CallState(session_id=str(uuid.uuid4()))
+    state.stage = "CONSENT"
+    state.symptoms = {"_answers": {}}
+    return state
+================================================================================
+FILE: app/clinical/llm_note_writer.py
+================================================================================
+
+--- def build_prompt (lines 183-274) ---
+def build_prompt(state: CallState, evidence: List[EvidenceRef]) -> str:
+    pid = _pathway_id(state)
+    cc = _chief_complaint(state)
+    age = _age_years(state)
+    allergies = _allergies_text(state)
+
+    sx = _symptoms_dict(state)
+    ans = _answers_dict(state)
+
+    preg = _preg_norm(state)
+    renal = _renal_norm(state)
+    liver = _liver_norm(state)
+
+    case_lines: List[str] = []
+    if age is not None:
+        case_lines.append(f"AGE_YEARS: {age}")
+    case_lines.append(f"CHIEF_COMPLAINT: {cc or '(not captured)'}")
+    case_lines.append(f"PATHWAY_ID: {pid or '(none)'}")
+    case_lines.append(f"ALLERGIES: {allergies or 'no known medication allergies (or not captured)'}")
+    case_lines.append(f"PREGNANCY_POSSIBLE: {preg or '(missing)'}")
+    case_lines.append(f"RENAL_DISEASE: {renal or '(missing)'}")
+    case_lines.append(f"LIVER_DISEASE: {liver or '(missing)'}")
+
+    ev_text = _evidence_text(evidence)
+
+    hard_rules = """
+HARD RULES (TRUTHFULNESS):
+- Use ONLY CASE DATA / STRUCTURED_ANSWERS / STORED_SYMPTOM_FIELDS.
+- Do NOT invent negatives, past history, medication lists, vitals, exam, labs, imaging, or test results.
+- If something was not asked, do NOT deny it.
+
+HARD RULES (ASSESSMENT FORMAT):
+- In A:, write 1–2 sentences for the working diagnosis.
+- Then write a numbered differential list directly under it, exactly:
+  Differential:
+  1. ...
+  2. ...
+  3. ...
+  4. ...
+- Do not add random “no signs of …” unless those items were explicitly asked in structured answers.
+
+HARD RULES (MEDICATIONS):
+- You may recommend medications that are consistent with the EVIDENCE SNIPPETS.
+- Every medication line MUST include at least one evidence key in parentheses, e.g., (EVID_2).
+- Each medication must include: name + dosing + duration + exclusions.
+- If the retrieved evidence does not include renal/hepatic dose adjustments, you may still provide standard adult dosing,
+  but you MUST state that renal/hepatic adjustment details were not found in retrieved evidence and the prescriber should verify.
+- If renal disease is "yes" and severity (eGFR/CKD stage/dialysis) was not collected, include an exclusion like:
+  "Avoid/verify if severe renal impairment (eGFR <30) or dialysis; confirm dosing with renal function."
+- Do NOT invent labs or specific eGFR values.
+
+PLAN FORMAT — MUST MATCH EXACTLY):
+In P:, use exactly these headers, in this order:
+ - First-line medication:
+ - Alternatives:
+ - Medication safety considerations:
+ - Return precautions:
+ - Testing:
+
+PLAN CONTENT RULES:
+- First-line medication: ONE option only, with name + dosing + duration + exclusions.
+- Alternatives: bullet list from best → worst; each bullet includes name + dosing + duration + exclusions.
+- Medication safety considerations: must incorporate pregnancy/renal/liver/allergy flags from CASE DATA.
+- Testing: ONE testing section only and it must be last. Use: "If no improvement within 48–72 hours, worsening symptoms, or recurrent symptoms: seek in-person evaluation for appropriate testing (e.g., urinalysis/urine culture or other workup as indicated)."
+""".strip()
+
+    return f"""
+{hard_rules}
+
+CASE DATA:
+{chr(10).join(case_lines)}
+
+STRUCTURED_ANSWERS (verbatim):
+{ans}
+
+STORED_SYMPTOM_FIELDS (verbatim):
+{ {k: v for k, v in sx.items() if not str(k).startswith("_")} }
+
+EVIDENCE SNIPPETS:
+{ev_text}
+
+OUTPUT FORMAT (plain text; headings exactly):
+S:
+O:
+A:
+P:
+ - First-line medication:
+ - Alternatives:
+ - Medication safety considerations:
+ - Return precautions:
+ - Testing:
+""".strip()
+================================================================================
+FILE: app/clinical/note_builder.py
+================================================================================
+
+--- def build_note (lines 1735-1830) ---
+def build_note(state: CallState) -> NoteDraft:
+    disposition, plan, safety = _decision_bits(state)
+    ev_mf = _evidence_from_manifest(state)
+    ev_dec = _evidence_from_decision(state)
+
+    # Prefer manifest evidence (pathway-specific). Only use RAG to top up if we still have <3 unique items.
+    evidence = _merge_evidence(ev_mf, ev_dec, max_total=5)
+    # CallCare: apply urinary relevance filter to final evidence
+    evidence = _cc_filter_evidence_urinary(state, evidence)
+
+    if len(evidence) < 3:
+        ev_rag = _evidence_from_rag(state, max_snips=6)
+        evidence = _merge_evidence(evidence, ev_rag, max_total=5)
+        # CallCare: apply urinary evidence clamp
+        evidence = _cc_filter_urinary_evidence(state, evidence)
+        # CallCare: enforce min 3 unique sources
+        evidence = _cc_topup_evidence_min3(state, evidence, min_unique=3, max_total=5)
+
+    evidence = _cc_topup_dosing_evidence(state, evidence, max_total=5)
+
+    preg_norm = _sync_pregnancy_from_answers(state)
+    preg_sentence = _preg_sentence_from_norm(preg_norm)
+
+    soap_text, err = _generate_llm_soap_with_retry(state, evidence)
+    if not soap_text.strip():
+        soap_text = f"(NOTE: LLM note generation unavailable: {err})\n"
+
+    # Pregnancy: single canonical placement (last sentence of Subjective) + cleanup elsewhere
+    soap_text = _insert_preg_sentence_as_last_subjective_sentence(soap_text, preg_sentence)
+
+    soap_text = _strip_redundant_no_preg_pos_sentence(soap_text, preg_sentence)
+
+    soap_text = _fix_tick_attachment_wording_in_subjective(soap_text)
+    # (CallCare) Med protocol injection disabled (RAG/LLM-only)
+# Deterministic meds support insertion (RAG-first, clinician-ordered)
+# CALLCARE_DISABLED_MED_SUPPORT_V1:     soap_text = _inject_med_support_into_plan(soap_text, state, evidence)
+
+    if getattr(state, "pathway_id", "") == "dvt_possible":
+        soap_text = _postprocess_dvt_possible_soap(soap_text)
+
+    allow_otc = (not _is_emergent_disposition(disposition)) and (not _avoid_otc_from_text(plan, soap_text))
+    if getattr(state, "pathway_id", "") == "dvt_possible":
+        allow_otc = False
+    # Patient instructions: derived from decision/safety-net (non-protocol)
+    patient_instructions = _build_patient_instructions(disposition, safety, allow_otc)
+    # (CallCare) Protocol-derived patient instructions disabled
+# --- CALLCARE_STRIP_PREG_SAFETY_PI_V2 ---
+    # If pregnancy is explicitly "not pregnant" (or patient answered pregnancy_possible = no), remove generic pregnancy-safety bullet.
+    try:
+        ps_l = (preg_sentence or "").lower()
+        answers = (getattr(state, "symptoms", {}) or {}).get("_answers") or {}
+        preg_ans = answers.get("pregnancy_possible")
+        preg_no = False
+        if isinstance(preg_ans, list):
+            preg_no = any(str(x).strip().lower() in ("no", "n") for x in preg_ans)
+        elif isinstance(preg_ans, str):
+            preg_no = (preg_ans.strip().lower() in ("no", "n"))
+
+        if ("not pregnant" in ps_l) or preg_no:
+            patient_instructions = [
+                x for x in patient_instructions
+                if not str(x).strip().lower().startswith("pregnancy safety:")
+            ]
+    except Exception:
+        pass
+
+    # DVT_PATIENT_INSTRUCTIONS_OVERRIDE
+    # For dvt_possible: instructions must be urgent-now (not contingent on worsening), ED/911-forward, and never mention meds.
+    if getattr(state, "pathway_id", "") == "dvt_possible":
+        patient_instructions = [
+            "This needs urgent in-person evaluation today for possible deep vein thrombosis (DVT).",
+            "Because this is a phone visit, please go in person today for an exam and testing (typically an ultrasound of the leg).",
+            "Go immediately to your local emergency department (or call 911) if you develop chest pain, shortness of breath, coughing up blood, or fainting.",
+            "Go immediately to your local emergency department (or call 911) if leg pain or swelling worsens significantly."
+        ]
+
+
+    clinician_questions: List[str] = []
+    allergies = getattr(state, "allergies", None)
+    if allergies:
+        clinician_questions.append(f"Medication allergies: {allergies}")
+
+    risk_flags: List[str] = []
+    rf = getattr(state, "red_flags", None)
+    if isinstance(rf, list):
+        risk_flags = [str(x) for x in rf if str(x).strip()]
+
+    soap_text = _normalize_plan_bullets(soap_text)
+
+    return NoteDraft(
+        soap=soap_text,
+        patient_instructions=patient_instructions,
+        clinician_questions=clinician_questions,
+        risk_flags=risk_flags,
+        evidence=evidence,
+    )
+================================================================================
+FILE: app/tests/simulate_text_call.py
+================================================================================
+
+--- def _print_patient_summary (lines 255-266) ---
+def _print_patient_summary(note):
+    try:
+        mod = importlib.import_module("app.clinical.llm_patient_summary")
+        gen = getattr(mod, "generate_patient_summary")
+        soap = getattr(note, "soap", "") or ""
+        if soap.strip():
+            summary = (gen(soap) or "").strip()
+            if summary:
+                print("\n--- SPOKEN SUMMARY TO PATIENT ---")
+                print(summary)
+    except Exception:
+        return
+
+--- def run (lines 380-439) ---
+def run():
+    print("\n--- CallCare TEXT CALL SIMULATOR ---\n")
+
+    sm = importlib.import_module("app.clinical.state_machine")
+    handler, handler_name = _pick_handler(sm)
+    prompt_fn, prompt_name = _pick_prompt(sm)
+
+    print(f"(Using handler: {handler_name}; prompt: {prompt_name})\n")
+
+    state = CallState(session_id=str(uuid.uuid4()))
+
+    while True:
+        raw_prompt = prompt_fn(state)
+
+        # End-of-encounter signals:
+        # - None: clean completion
+        # - "" (blank string): some state machines "end" by returning empty prompt
+        if raw_prompt is None:
+            break
+        if isinstance(raw_prompt, str) and raw_prompt.strip() == "":
+            break
+
+        prompt = _try_natural_question(raw_prompt, state)
+        print("AI:", prompt)
+        user = input("YOU: ").strip()
+
+        if user.lower() in ("quit", "exit"):
+            print("AI: Ending session.")
+            break
+
+        handler(state, user)
+        _sync_numeric_age(state)
+
+        if getattr(state, "stage", "") in ("DONE", "COMPLETE", "END", "FINISHED"):
+            break
+
+    # Build note + queue review (Tier 1)
+    try:
+        nb = importlib.import_module("app.clinical.note_builder")
+        build_note = getattr(nb, "build_note")
+        note = build_note(state)
+
+        # Finalize first so evidence-from-manifest is attached to the note
+        packet = finalize(state.session_id, note, state)
+        _print_note(packet.note, state)
+        _print_patient_summary(note)
+
+        try:
+            rq = importlib.import_module("app.clinical.review_queue")
+            enqueue_for_review = getattr(rq, "enqueue_for_review")
+            enqueue_for_review(state, note)
+            print("\n(Queued for async physician review.)")
+        except Exception as e:
+            print("\n(Warn) Review queue failed:", str(e))
+
+    except Exception as e:
+        print("\n(Warn) Could not build note:", str(e))
+        traceback.print_exc()  # DEBUG: show full error context
+
+    print("\n--- END SIMULATION ---\n")

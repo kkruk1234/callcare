@@ -1,0 +1,36 @@
+ current_database 
+------------------
+ callcare
+(1 row)
+
+ schema_name 
+-------------
+ callcare
+(1 row)
+
+            table_name             
+-----------------------------------
+ audit_events
+ encounter_delivery
+ encounter_evidence
+ encounter_intake_data
+ encounter_notes
+ encounter_orders
+ encounter_transcripts
+ encounters
+ patient_addresses
+ patient_allergies
+ patient_auth
+ patient_communication_preferences
+ patient_conditions
+ patient_consents
+ patient_demographics_snapshot
+ patient_medications
+ patient_social_history
+ patients
+ physician_reviews
+ portal_accounts
+ rural_counties
+ staff_users
+(22 rows)
+

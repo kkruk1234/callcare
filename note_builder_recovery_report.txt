@@ -1,0 +1,3 @@
+OK_COMPILE: app/clinical/note_builder.py.bak_ptinstr_protocol_20260125_213724 | manifest_items=3 items_with_url=3
+  HOOK: No manifest evidence helper found in this note_builder.py (not fatal).
+PICKED: app/clinical/note_builder.py.bak_ptinstr_protocol_20260125_213724

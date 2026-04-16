@@ -1,0 +1,41 @@
+ schemaname |             tablename             |               indexname                
+------------+-----------------------------------+----------------------------------------
+ callcare   | audit_events                      | audit_events_pkey
+ callcare   | audit_events                      | idx_audit_events_patient_created
+ callcare   | encounter_delivery                | encounter_delivery_pkey
+ callcare   | encounter_evidence                | encounter_evidence_pkey
+ callcare   | encounter_intake_data             | encounter_intake_data_encounter_id_key
+ callcare   | encounter_intake_data             | encounter_intake_data_pkey
+ callcare   | encounter_notes                   | encounter_notes_pkey
+ callcare   | encounter_notes                   | idx_encounter_notes_encounter_current
+ callcare   | encounter_orders                  | encounter_orders_pkey
+ callcare   | encounter_transcripts             | encounter_transcripts_encounter_id_key
+ callcare   | encounter_transcripts             | encounter_transcripts_pkey
+ callcare   | encounters                        | encounters_call_sid_key
+ callcare   | encounters                        | encounters_pkey
+ callcare   | encounters                        | idx_encounters_call_sid
+ callcare   | encounters                        | idx_encounters_patient_started
+ callcare   | patient_addresses                 | idx_patient_addresses_patient_current
+ callcare   | patient_addresses                 | patient_addresses_pkey
+ callcare   | patient_allergies                 | patient_allergies_pkey
+ callcare   | patient_auth                      | patient_auth_pkey
+ callcare   | patient_communication_preferences | patient_communication_preferences_pkey
+ callcare   | patient_conditions                | patient_conditions_pkey
+ callcare   | patient_consents                  | patient_consents_pkey
+ callcare   | patient_demographics_snapshot     | patient_demographics_snapshot_pkey
+ callcare   | patient_medications               | patient_medications_pkey
+ callcare   | patient_social_history            | patient_social_history_pkey
+ callcare   | patients                          | idx_patients_name_dob
+ callcare   | patients                          | patients_chart_number_key
+ callcare   | patients                          | patients_pkey
+ callcare   | physician_reviews                 | idx_physician_reviews_status
+ callcare   | physician_reviews                 | physician_reviews_encounter_id_key
+ callcare   | physician_reviews                 | physician_reviews_pkey
+ callcare   | portal_accounts                   | portal_accounts_patient_id_key
+ callcare   | portal_accounts                   | portal_accounts_pkey
+ callcare   | portal_accounts                   | portal_accounts_username_key
+ callcare   | rural_counties                    | rural_counties_pkey
+ callcare   | staff_users                       | staff_users_email_key
+ callcare   | staff_users                       | staff_users_pkey
+(37 rows)
+

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "atrial_fibrillation_possible",
+    "yaml": "id: atrial_fibrillation_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"irregular heartbeat\", \"heart fluttering\", \"palpitations\", \"heart racing\", \"skipping beats\"]\nquestions:\n  - id: chest_pain\n    prompt: \"Any chest pressure, severe shortness of breath, fainting, or confusion? (yes/no)\"\n    store_as: danger_signs\n    type: yesno\n  - id: stroke\n    prompt: \"Any new face droop, one-sided weakness, or trouble speaking? (yes/no)\"\n    store_as: stroke_signs\n    type: yesno\n  - id: duration\n    prompt: \"Did this start suddenly today? (yes/no)\"\n    store_as: sudden_onset\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"chest_pain\", \"stroke\", \"duration\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Atrial fibrillation overview (starter)",
+      "url": "https://www.nhlbi.nih.gov/"
+    }
+  },
+  {
+    "id": "heart_failure_exacerbation",
+    "yaml": "id: heart_failure_exacerbation\nversion: 0.1\nmatch:\n  any_keywords: [\"heart failure\", \"fluid in lungs\", \"swelling legs\", \"sudden weight gain\", \"worse when lying flat\"]\nquestions:\n  - id: severe_sob\n    prompt: \"Are you short of breath at rest or unable to speak full sentences? (yes/no)\"\n    store_as: sob_severe\n    type: yesno\n  - id: chest\n    prompt: \"Any chest pressure, fainting, or blue lips? (yes/no)\"\n    store_as: danger_signs\n    type: yesno\n  - id: rapid_swelling\n    prompt: \"New rapid leg swelling or waking up gasping for air? (yes/no)\"\n    store_as: acute_worsening\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe_sob\", \"chest\", \"rapid_swelling\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Heart failure symptom guidance (starter)",
+      "url": "https://www.nhlbi.nih.gov/"
+    }
+  },
+  {
+    "id": "pulmonary_embolism_possible",
+    "yaml": "id: pulmonary_embolism_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"sudden short of breath\", \"pleuritic chest pain\", \"pain with breathing\", \"coughing blood\", \"recent surgery\", \"leg swelling\"]\nquestions:\n  - id: sob\n    prompt: \"Is the shortness of breath severe at rest? (yes/no)\"\n    store_as: sob_severe\n    type: yesno\n  - id: chest_pain\n    prompt: \"Do you have chest pain that gets worse with breathing or coughing? (yes/no)\"\n    store_as: pleuritic_pain\n    type: yesno\n  - id: hemoptysis\n    prompt: \"Any coughing up blood? (yes/no)\"\n    store_as: hemoptysis\n    type: yesno\n  - id: dvt\n    prompt: \"Any one leg swelling or calf pain compared to the other? (yes/no)\"\n    store_as: dvt_signs\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"sob\", \"chest_pain\", \"hemoptysis\", \"dvt\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Blood clot/PE overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "hypertensive_urgency",
+    "yaml": "id: hypertensive_urgency\nversion: 0.1\nmatch:\n  any_keywords: [\"very high blood pressure\", \"bp is high\", \"pressure is high\", \"hypertension crisis\", \"headache with high blood pressure\"]\nquestions:\n  - id: neuro\n    prompt: \"Any new weakness, trouble speaking, confusion, or vision loss? (yes/no)\"\n    store_as: neuro_redflags\n    type: yesno\n  - id: chest\n    prompt: \"Any chest pressure, severe shortness of breath, or fainting? (yes/no)\"\n    store_as: cardio_redflags\n    type: yesno\n  - id: pregnancy\n    prompt: \"Are you pregnant or could you be pregnant? (yes/no/unknown)\"\n    store_as: pregnancy_possible\nstop_rules:\n  - if_all_answered: [\"neuro\", \"chest\", \"pregnancy\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "High blood pressure basics (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "hypoglycemia_possible",
+    "yaml": "id: hypoglycemia_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"low blood sugar\", \"shaky sweaty\", \"confused and sweaty\", \"diabetic and shaky\", \"hypoglycemia\"]\nquestions:\n  - id: severe\n    prompt: \"Are you confused, fainting, having a seizure, or unable to safely swallow? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: diabetes_meds\n    prompt: \"Do you take insulin or diabetes pills that can lower sugar? (yes/no)\"\n    store_as: diabetes_meds\n    type: yesno\n  - id: improved\n    prompt: \"Did symptoms improve after eating or drinking something sugary? (yes/no)\"\n    store_as: improved_with_sugar\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"diabetes_meds\", \"improved\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Low blood sugar overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "hyperkalemia_possible",
+    "yaml": "id: hyperkalemia_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"kidney failure\", \"missed dialysis\", \"high potassium\", \"muscle weakness\", \"heart feels irregular\"]\nquestions:\n  - id: chest\n    prompt: \"Any chest pressure, fainting, or severe weakness? (yes/no)\"\n    store_as: danger_signs\n    type: yesno\n  - id: dialysis\n    prompt: \"Do you have kidney failure or dialysis? (yes/no)\"\n    store_as: dialysis_or_kidney_failure\n    type: yesno\n  - id: palpitations\n    prompt: \"Do you feel an irregular heartbeat or severe palpitations right now? (yes/no)\"\n    store_as: palpitations\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"chest\", \"dialysis\", \"palpitations\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Kidney/potassium safety (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  },
+  {
+    "id": "alcohol_withdrawal_mild",
+    "yaml": "id: alcohol_withdrawal_mild\nversion: 0.1\nmatch:\n  any_keywords: [\"alcohol withdrawal\", \"stopping drinking\", \"shaky after stopping alcohol\", \"sweats after quitting alcohol\"]\nquestions:\n  - id: severe\n    prompt: \"Any seizures, hallucinations, severe confusion, or fainting? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: autonomic\n    prompt: \"Do you have heavy sweating, shaking, or a racing heart? (yes/no)\"\n    store_as: autonomic\n    type: yesno\n  - id: time\n    prompt: \"Did this start within the last 1\u20133 days after cutting down or stopping alcohol? (yes/no)\"\n    store_as: timing_consistent\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"autonomic\", \"time\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Alcohol withdrawal overview (starter)",
+      "url": "https://www.niaaa.nih.gov/"
+    }
+  },
+  {
+    "id": "opioid_withdrawal_mild",
+    "yaml": "id: opioid_withdrawal_mild\nversion: 0.1\nmatch:\n  any_keywords: [\"opioid withdrawal\", \"stopping opioids\", \"stopping pain pills\", \"withdrawal from fentanyl\", \"withdrawal from oxycodone\"]\nquestions:\n  - id: severe\n    prompt: \"Any severe chest pain, fainting, confusion, or unable to keep fluids down? (yes/no)\"\n    store_as: severe\n    type: yesno\n  - id: dehydration\n    prompt: \"Are you vomiting a lot or having significant diarrhea? (yes/no)\"\n    store_as: dehydration_risk\n    type: yesno\n  - id: timing\n    prompt: \"Did symptoms start after stopping or reducing opioids in the last few days? (yes/no)\"\n    store_as: timing_consistent\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"dehydration\", \"timing\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Opioid withdrawal info (starter)",
+      "url": "https://www.samhsa.gov/"
+    }
+  },
+  {
+    "id": "urinary_incontinence_new",
+    "yaml": "id: urinary_incontinence_new\nversion: 0.1\nmatch:\n  any_keywords: [\"can't hold urine\", \"leaking urine\", \"new incontinence\", \"wetting myself\", \"urine leakage\"]\nquestions:\n  - id: cauda\n    prompt: \"Any new leg weakness, numbness in the groin/saddle area, or trouble urinating? (yes/no)\"\n    store_as: cauda_redflags\n    type: yesno\n  - id: fever\n    prompt: \"Any fever or burning with urination? (yes/no)\"\n    store_as: infection_signs\n    type: yesno\n  - id: blood\n    prompt: \"Any blood in urine? (yes/no)\"\n    store_as: hematuria\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"cauda\", \"fever\", \"blood\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Urinary symptoms overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "pruritus_generalized_no_rash",
+    "yaml": "id: pruritus_generalized_no_rash\nversion: 0.1\nmatch:\n  any_keywords: [\"itching all over\", \"itchy all over\", \"generalized itching\", \"itching without rash\"]\nquestions:\n  - id: jaundice\n    prompt: \"Any yellowing of the eyes/skin or dark urine? (yes/no)\"\n    store_as: jaundice\n    type: yesno\n  - id: kidney\n    prompt: \"Do you have kidney failure or dialysis? (yes/no)\"\n    store_as: kidney_failure\n    type: yesno\n  - id: breathing\n    prompt: \"Any trouble breathing, swelling of lips/tongue, or wheezing? (yes/no)\"\n    store_as: allergic_airway\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"jaundice\", \"kidney\", \"breathing\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Itching/pruritus overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "grief_adjustment_noncrisis",
+    "yaml": "id: grief_adjustment_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"grief\", \"mourning\", \"loss\", \"bereavement\", \"can't cope after loss\"]\nquestions:\n  - id: self_harm\n    prompt: \"Are you having thoughts of harming yourself right now? (yes/no)\"\n    store_as: self_harm_now\n    type: yesno\n  - id: function\n    prompt: \"Are you able to eat, drink, and do basic daily tasks today? (yes/no)\"\n    store_as: basic_function\n    type: yesno\n  - id: support\n    prompt: \"Do you have someone you can reach out to for support today? (yes/no)\"\n    store_as: support_available\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"self_harm\", \"function\", \"support\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Grief and adjustment info (starter)",
+      "url": "https://www.nimh.nih.gov/"
+    }
+  },
+  {
+    "id": "ptsd_symptoms_noncrisis",
+    "yaml": "id: ptsd_symptoms_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"ptsd\", \"flashbacks\", \"nightmares\", \"panic from trauma\", \"hypervigilant\", \"triggered by trauma\"]\nquestions:\n  - id: self_harm\n    prompt: \"Are you having thoughts of harming yourself right now? (yes/no)\"\n    store_as: self_harm_now\n    type: yesno\n  - id: psychosis\n    prompt: \"Are you feeling out of touch with reality or hearing/seeing things others don't? (yes/no)\"\n    store_as: psychosis\n    type: yesno\n  - id: safety\n    prompt: \"Do you feel physically safe where you are right now? (yes/no)\"\n    store_as: safe_environment\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"self_harm\", \"psychosis\", \"safety\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "PTSD information (starter)",
+      "url": "https://www.nimh.nih.gov/"
+    }
+  },
+  {
+    "id": "substance_use_concern_noncrisis",
+    "yaml": "id: substance_use_concern_noncrisis\nversion: 0.1\nmatch:\n  any_keywords: [\"substance problem\", \"using too much\", \"can't stop using\", \"drug use\", \"drinking too much\", \"concern about alcohol use\"]\nquestions:\n  - id: overdose\n    prompt: \"Are you having trouble staying awake, severe confusion, or trouble breathing? (yes/no)\"\n    store_as: overdose_signs\n    type: yesno\n  - id: withdrawal\n    prompt: \"Are you having severe shaking, hallucinations, seizures, or fainting? (yes/no)\"\n    store_as: severe_withdrawal\n    type: yesno\n  - id: ready\n    prompt: \"Are you looking for help to cut down or stop? (yes/no)\"\n    store_as: ready_for_help\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"overdose\", \"withdrawal\", \"ready\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Substance use help info (starter)",
+      "url": "https://www.samhsa.gov/"
+    }
+  }
+]

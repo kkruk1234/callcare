@@ -1,0 +1,82 @@
+[
+  {
+    "id": "dog_bite_wound",
+    "yaml": "id: dog_bite_wound\nversion: 0.1\nmatch:\n  any_keywords: [\"dog bite\", \"bit by a dog\", \"dog bit me\", \"dog attack\"]\nquestions:\n  - id: deep\n    prompt: \"Is it a deep bite, uncontrolled bleeding, or you can see fat/tissue? (yes/no)\"\n    store_as: deep_or_bleeding\n    type: yesno\n  - id: hand_face\n    prompt: \"Is the bite on the face, hand, or near a joint? (yes/no)\"\n    store_as: high_risk_location\n    type: yesno\n  - id: infection\n    prompt: \"Is it getting more red, warm, swollen, or draining pus? (yes/no)\"\n    store_as: infection_signs\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"deep\", \"hand_face\", \"infection\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Animal bites: general guidance (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "cat_bite_wound",
+    "yaml": "id: cat_bite_wound\nversion: 0.1\nmatch:\n  any_keywords: [\"cat bite\", \"bit by a cat\", \"cat bit me\"]\nquestions:\n  - id: hand\n    prompt: \"Is the bite on the hand or wrist? (yes/no)\"\n    store_as: hand_wrist\n    type: yesno\n  - id: swelling\n    prompt: \"Is there fast swelling, spreading redness, or severe pain? (yes/no)\"\n    store_as: severe_or_spreading\n    type: yesno\n  - id: fever\n    prompt: \"Any fever or chills? (yes/no)\"\n    store_as: fever\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"hand\", \"swelling\", \"fever\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Cat bites: infection risk overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "eye_chemical_exposure",
+    "yaml": "id: eye_chemical_exposure\nversion: 0.1\nmatch:\n  any_keywords: [\"chemical in my eye\", \"bleach in my eye\", \"cleaner in my eye\", \"acid in my eye\", \"alkali in my eye\", \"eye chemical splash\"]\nquestions:\n  - id: rinse\n    prompt: \"Have you started flushing the eye with clean water for at least 15 minutes? (yes/no)\"\n    store_as: rinsed_15\n    type: yesno\n  - id: vision\n    prompt: \"Any decreased vision or severe eye pain right now? (yes/no)\"\n    store_as: severe_vision_pain\n    type: yesno\n  - id: contact\n    prompt: \"Were you wearing contact lenses when it happened? (yes/no)\"\n    store_as: contacts\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"rinse\", \"vision\", \"contact\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Chemical eye exposures: immediate steps (starter)",
+      "url": "https://www.aao.org/"
+    }
+  },
+  {
+    "id": "contact_lens_red_eye",
+    "yaml": "id: contact_lens_red_eye\nversion: 0.1\nmatch:\n  any_keywords: [\"contact lens\", \"contacts\", \"red eye with contacts\", \"pain with contacts\", \"contact lens pain\"]\nquestions:\n  - id: pain\n    prompt: \"Is there significant eye pain, light sensitivity, or blurry vision? (yes/no)\"\n    store_as: severe_features\n    type: yesno\n  - id: discharge\n    prompt: \"Is there thick pus-like discharge? (yes/no)\"\n    store_as: purulent_discharge\n    type: yesno\n  - id: remove\n    prompt: \"Can you remove the contact lens right now? (yes/no)\"\n    store_as: can_remove\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"pain\", \"discharge\", \"remove\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Contact lens complications overview (starter)",
+      "url": "https://www.aao.org/"
+    }
+  },
+  {
+    "id": "wrist_fracture_possible",
+    "yaml": "id: wrist_fracture_possible\nversion: 0.1\nmatch:\n  any_keywords: [\"wrist injury\", \"fell on my wrist\", \"fell on my hand\", \"wrist swelling\", \"wrist pain after fall\"]\nquestions:\n  - id: deform\n    prompt: \"Is the wrist deformed, or is pain severe with swelling right away? (yes/no)\"\n    store_as: deform_or_severe\n    type: yesno\n  - id: neuro\n    prompt: \"Any numbness/tingling in the hand or fingers? (yes/no)\"\n    store_as: neuro_symptoms\n    type: yesno\n  - id: use\n    prompt: \"Can you use the hand for normal tasks, or is it too painful? (yes/no)\"\n    store_as: cannot_use\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"deform\", \"neuro\", \"use\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Wrist injuries: when to seek care (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "rib_pain_after_fall",
+    "yaml": "id: rib_pain_after_fall\nversion: 0.1\nmatch:\n  any_keywords: [\"rib pain\", \"pain when I breathe after a fall\", \"hit my ribs\", \"rib injury\", \"chest wall pain after fall\"]\nquestions:\n  - id: breathing\n    prompt: \"Are you short of breath at rest or having trouble breathing? (yes/no)\"\n    store_as: sob\n    type: yesno\n  - id: severe\n    prompt: \"Is the pain severe, or did you pass out when you fell? (yes/no)\"\n    store_as: severe_or_syncope\n    type: yesno\n  - id: blood\n    prompt: \"Any coughing up blood? (yes/no)\"\n    store_as: hemoptysis\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"breathing\", \"severe\", \"blood\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Chest injuries overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "menstrual_pain_severe",
+    "yaml": "id: menstrual_pain_severe\nversion: 0.1\nmatch:\n  any_keywords: [\"severe period cramps\", \"bad menstrual cramps\", \"pelvic cramps with period\", \"period pain\", \"painful period\"]\nquestions:\n  - id: pregnant\n    prompt: \"Is there any chance you could be pregnant? (yes/no/unknown)\"\n    store_as: pregnancy_possible\n  - id: bleeding\n    prompt: \"Are you soaking through pads/tampons very quickly or feeling faint? (yes/no)\"\n    store_as: heavy_bleeding_or_faint\n    type: yesno\n  - id: unilateral\n    prompt: \"Is the pain one-sided and sudden, or with shoulder pain/dizziness? (yes/no)\"\n    store_as: ectopic_redflags\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"pregnant\", \"bleeding\", \"unilateral\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Menstrual pain: red flags overview (starter)",
+      "url": "https://www.acog.org/"
+    }
+  },
+  {
+    "id": "urinary_frequency_no_pain",
+    "yaml": "id: urinary_frequency_no_pain\nversion: 0.1\nmatch:\n  any_keywords: [\"peeing a lot\", \"urinating a lot\", \"urinary frequency\", \"frequent urination\", \"have to pee all the time\"]\nquestions:\n  - id: burning\n    prompt: \"Any burning when you urinate? (yes/no)\"\n    store_as: dysuria\n    type: yesno\n  - id: thirst\n    prompt: \"Are you very thirsty or urinating large amounts day and night? (yes/no)\"\n    store_as: polydipsia_polyuria\n    type: yesno\n  - id: weak\n    prompt: \"Any weakness, confusion, vomiting, or severe abdominal pain? (yes/no)\"\n    store_as: severe_symptoms\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"burning\", \"thirst\", \"weak\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Frequent urination: causes overview (starter)",
+      "url": "https://www.niddk.nih.gov/"
+    }
+  },
+  {
+    "id": "skin_splinter_foreign_body",
+    "yaml": "id: skin_splinter_foreign_body\nversion: 0.1\nmatch:\n  any_keywords: [\"splinter\", \"thorn\", \"foreign body in skin\", \"wood stuck in\", \"glass in my skin\"]\nquestions:\n  - id: deep\n    prompt: \"Is it deeply embedded, near the eye, or you can't remove it? (yes/no)\"\n    store_as: deep_or_cannot_remove\n    type: yesno\n  - id: infection\n    prompt: \"Any spreading redness, warmth, pus, or fever? (yes/no)\"\n    store_as: infection\n    type: yesno\n  - id: numb\n    prompt: \"Any numbness or trouble moving the area? (yes/no)\"\n    store_as: neuro_issue\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"deep\", \"infection\", \"numb\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Wound foreign body overview (starter)",
+      "url": "https://www.cdc.gov/"
+    }
+  },
+  {
+    "id": "nausea_after_new_med",
+    "yaml": "id: nausea_after_new_med\nversion: 0.1\nmatch:\n  any_keywords: [\"started a new medication\", \"new pill\", \"new medicine\", \"after starting medicine\", \"medication side effect\", \"medicine makes me nauseated\"]\nquestions:\n  - id: severe\n    prompt: \"Any trouble breathing, lip/tongue swelling, or widespread hives? (yes/no)\"\n    store_as: anaphylaxis_signs\n    type: yesno\n  - id: vomiting\n    prompt: \"Are you vomiting repeatedly or unable to keep fluids down? (yes/no)\"\n    store_as: cannot_keep_fluids\n    type: yesno\n  - id: rash\n    prompt: \"Any new rash with blistering, peeling skin, or mouth sores? (yes/no)\"\n    store_as: severe_rash\n    type: yesno\nstop_rules:\n  - if_all_answered: [\"severe\", \"vomiting\", \"rash\"]\n    outcome: DECIDE\nrouting:\n  tier_default: TIER_1_REVIEW\n",
+    "evidence": {
+      "title": "Medication adverse effects overview (starter)",
+      "url": "https://www.fda.gov/"
+    }
+  }
+]
